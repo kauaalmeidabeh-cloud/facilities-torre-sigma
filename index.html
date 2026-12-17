@@ -37,138 +37,86 @@
 </style>
 </head>
 <body>
-<div class="topo"><h1>FACILITIES</h1><p>TORRE SIGMA • RELATÓRIO MULTI-ANDAR • AZUL • ROXO • PRETO</p></div>
+<div class="topo"><h1>FACILITIES</h1><p>TORRE SIGMA • SERVIÇOS EXECUTADOS • AZUL • ROXO • PRETO</p></div>
 <div class="container">
-
-  <!-- DADOS GERAIS -->
   <div class="card">
-    <h2>📋 Dados Gerais</h2>
-    <label>Nome do Solicitante *</label><input id="nome" placeholder="Ex: Kauã Almeida">
+    <h2>📋 Dados do Executante</h2>
+    <label>Nome do Executante *</label><input id="nome" placeholder="Ex: Kauã Almeida">
     <label>Setor / Cargo *</label><input id="setor" placeholder="Ex: Facilities">
     <label>Torre *</label><select id="torre"><option>Torre Sigma</option><option>Torre Alpha</option><option>Torre Beta</option><option value="OUTRA">➕ Outra Torre / Digitar...</option></select>
     <input id="torreOutra" placeholder="Digite outra torre..." style="display:none;margin-top:8px;">
   </div>
-
-  <!-- ANDARES DO RELATÓRIO -->
   <div style="display:flex;justify-content:space-between;align-items:center;margin:5px 0 12px;">
-    <h2 style="margin:0;color:#a78bfa;font-size:18px;">🏢 Andares do Relatório</h2>
+    <h2 style="margin:0;color:#a78bfa;font-size:18px;">🏢 Andares Executados</h2>
     <span class="badge" id="contadorAndaresRelatorio">1 andar no relatório</span>
   </div>
   <div id="listaAndares"></div>
-  <button class="btn-add" onclick="adicionarAndarRelatorio()">➕ ADICIONAR OUTRO ANDAR NO RELATÓRIO</button>
+  <button class="btn-add" onclick="adicionarAndarRelatorio()">➕ ADICIONAR OUTRO ANDAR EXECUTADO</button>
   <p style="font-size:12px;color:#94a3b8;text-align:center;">Cada andar tem suas fotos, serviço e descrição. No final gera 1 PDF completo.</p>
-
-  <!-- ASSINATURA -->
   <div class="card">
-    <h2>✍️ Assinatura - 1 vez no final</h2>
+    <h2>✍️ Assinatura do Executante - 1 vez no final</h2>
     <canvas id="canvas-assinatura" width="520" height="180"></canvas>
     <button class="btn-limpar" onclick="limparAssinatura()">🗑️ Limpar assinatura</button>
   </div>
-
   <button id="btnGerar" class="btn-gerar" onclick="gerarRelatorioCompleto()">ASSINAR E GERAR 1 PDF COMPLETO COM TODOS OS ANDARES</button>
   <div id="status"></div><div id="areaPdf"></div>
 </div>
-
 <script>
-/* ============================================
-   ESPAÇO PARA COLAR OS LINKS - GOOGLE SHEETS + APPS SCRIPT
-
-   1. LINK DO APPS SCRIPT (exec):
-   Cole abaixo dentro das aspas
-*/
 const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbz11Ga6XP6eP0ZagwiECVzFbglyTX-0LoXn4xNc-sGzTP7axbMA1-RCK1ZoaII1Trq0Wg/exec";
-
-/* 2. LINK DA PLANILHA (só pra referência, não precisa colar pra funcionar):
-   https://docs.google.com/spreadsheets/d/COLE_AQUI_O_ID_DA_PLANILHA
-*/
-const LINK_PLANILHA = "COLE_AQUI_O_LINK_DA_PLANILHA";
-
-/* ============================================ */
-
+const LINK_PLANILHA = "https://docs.google.com/spreadsheets/d/1_DTdUWcfxbwiMu9il4waIbM_4Z99TKPqOrIxFJ6IQ9Q/edit";
 const ANDARES_BASE = ["Subsolo 5 - SS5","Subsolo 4 - SS4","Subsolo 3 - SS3","Subsolo 2 - SS2","Subsolo 1 - SS1","Térreo","1º Andar","2º Andar","3º Andar","4º Andar","5º Andar","6º Andar","7º Andar","8º Andar","9º Andar","10º Andar","11º Andar","12º Andar","13º Andar","14º Andar","15º Andar","16º Andar","17º Andar","18º Andar","19º Andar","20º Andar","21º Andar","22º Andar","23º Andar","24º Andar","25º Andar","26º Andar","27º Andar","28º Andar","29º Andar","30º Andar","31º Andar","32º Andar","Cobertura"];
-let andares = []; // cada item = {andar, andarOutro, servico, descricao, fotos:[]}
+let andares = [];
 let contadorId = 0;
-
-function optionsAndar(sel){
-  return ANDARES_BASE.map(a=>`<option>${a}</option>`).join("") + `<option value="OUTRO">➕ Outro / Digitar outro andar...</option>`;
+function optionsAndar(selValor){
+  return ANDARES_BASE.map(a=>`<option ${a===selValor?'selected':''}>${a}</option>`).join("") + `<option value="OUTRO" ${selValor==='OUTRO'?'selected':''}>➕ Outro / Digitar outro andar...</option>`;
 }
-
-function adicionarAndarRelatorio(andarPre=""){
-  contadorId++;
-  const id = contadorId;
-  andares.push({id, andar: andarPre || "1º Andar", andarOutro:"", servico:"Manutenção", descricao:"", fotos:[]});
+function adicionarAndarRelatorio(){
+  contadorId++; const id = contadorId;
+  andares.push({id, andar: "1º Andar", andarOutro:"", servico:"Manutenção", descricao:"", fotos:[]});
   renderizarAndares();
 }
-function removerAndarRelatorio(id){
-  if(andares.length<=1){ alert("Precisa ter pelo menos 1 andar no relatório!"); return; }
-  andares = andares.filter(a=>a.id!==id);
-  renderizarAndares();
-}
+function removerAndarRelatorio(id){ if(andares.length<=1){ alert("Precisa ter pelo menos 1 andar no relatório!"); return; } andares = andares.filter(a=>a.id!==id); renderizarAndares(); }
 function renderizarAndares(){
-  const div = document.getElementById('listaAndares');
-  div.innerHTML = "";
+  const div = document.getElementById('listaAndares'); div.innerHTML = "";
   andares.forEach((a, idx)=>{
     const fotosHtml = a.fotos.map((f,i)=>`<div class="foto-box"><img src="${f}" class="foto-mini"><button class="foto-x" onclick="removerFoto(${a.id},${i})">✕</button></div>`).join("");
+    const andarExibir = a.andar==="OUTRO" ? (a.andarOutro || "Outro Andar") : a.andar;
     div.innerHTML += `
     <div class="card card-andar">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2 style="margin:0;">🏢 Andar ${idx+1} do Relatório</h2>
-        <span class="badge">${a.fotos.length} foto(s)</span>
-      </div>
-      <label>Andar *</label>
-      <select onchange="atualizarAndar(${a.id}, this.value)">
-        ${optionsAndar()}
-      </select>
+      <div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="margin:0;">🏢 Relatório ${idx+1} - ${andarExibir}</h2><span class="badge">${a.fotos.length} foto(s)</span></div>
+      <label>Andar Executado *</label><select onchange="atualizarAndar(${a.id}, this.value)">${optionsAndar(a.andar)}</select>
       <input placeholder="Digite outro andar: Ex: 33º Andar, Mezanino..." value="${a.andarOutro}" oninput="atualizarAndarOutro(${a.id}, this.value)" style="display:${a.andar==='OUTRO'?'block':'none'};margin-top:8px;" id="outro-${a.id}">
-      <label>Tipo de Serviço *</label>
-      <select onchange="atualizarCampo(${a.id},'servico',this.value)">
-        <option ${a.servico==='Manutenção'?'selected':''}>Manutenção</option><option ${a.servico==='Limpeza'?'selected':''}>Limpeza</option><option ${a.servico==='Elétrica'?'selected':''}>Elétrica</option><option ${a.servico==='Hidráulica'?'selected':''}>Hidráulica</option><option ${a.servico==='Ar Condicionado'?'selected':''}>Ar Condicionado</option><option ${a.servico==='Outros'?'selected':''}>Outros</option>
-      </select>
-      <label>Descrição desse andar *</label>
-      <textarea placeholder="O que foi feito nesse andar?" oninput="atualizarCampo(${a.id},'descricao',this.value)">${a.descricao}</textarea>
+      <label>Serviço Executado *</label><select onchange="atualizarCampo(${a.id},'servico',this.value)"><option ${a.servico==='Manutenção'?'selected':''}>Manutenção</option><option ${a.servico==='Limpeza'?'selected':''}>Limpeza</option><option ${a.servico==='Elétrica'?'selected':''}>Elétrica</option><option ${a.servico==='Hidráulica'?'selected':''}>Hidráulica</option><option ${a.servico==='Ar Condicionado'?'selected':''}>Ar Condicionado</option><option ${a.servico==='Outros'?'selected':''}>Outros</option></select>
+      <label>O que foi executado nesse andar? *</label><textarea placeholder="Ex: Troca de lâmpadas, manutenção no banheiro..." oninput="atualizarCampo(${a.id},'descricao',this.value)">${a.descricao}</textarea>
       <label>📸 Fotos desse andar - Até 20</label>
-      <div style="display:flex;gap:10px;">
-        <button class="btn-foto" onclick="document.getElementById('cam-${a.id}').click()">📷 TIRAR FOTO</button>
-        <button class="btn-foto2" onclick="document.getElementById('gal-${a.id}').click()">🖼️ GALERIA</button>
-      </div>
+      <div style="display:flex;gap:10px;"><button class="btn-foto" onclick="document.getElementById('cam-${a.id}').click()">📷 TIRAR FOTO</button><button class="btn-foto2" onclick="document.getElementById('gal-${a.id}').click()">🖼️ GALERIA</button></div>
       <input type="file" id="cam-${a.id}" accept="image/*" capture="environment" multiple style="display:none;" onchange="addFotos(${a.id}, this)">
       <input type="file" id="gal-${a.id}" accept="image/*" multiple style="display:none;" onchange="addFotos(${a.id}, this)">
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">${fotosHtml}</div>
       <button class="btn-remover" onclick="removerAndarRelatorio(${a.id})">❌ Remover esse andar do relatório</button>
     </div>`;
-    // seta o select pro valor salvo
-    const sel = div.querySelectorAll('select')[idx*2];
-    if(sel) sel.value = a.andar;
   });
   document.getElementById('contadorAndaresRelatorio').textContent = andares.length + (andares.length>1 ? " andares no relatório" : " andar no relatório");
 }
-function atualizarAndar(id, val){
-  const a = andares.find(x=>x.id===id); a.andar = val;
-  const inp = document.getElementById('outro-'+id);
-  if(inp) inp.style.display = val==="OUTRO" ? "block" : "none";
-}
+function atualizarAndar(id, val){ const a = andares.find(x=>x.id===id); a.andar = val; renderizarAndares(); }
 function atualizarAndarOutro(id, val){ const a = andares.find(x=>x.id===id); a.andarOutro = val; }
 function atualizarCampo(id, campo, val){ const a = andares.find(x=>x.id===id); a[campo]=val; }
 async function addFotos(id, input){
   const a = andares.find(x=>x.id===id);
   if(a.fotos.length + input.files.length > 20){ alert("Máximo 20 fotos por andar!"); input.value=""; return; }
   for(const file of input.files){
-    const b = await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(file); });
-    a.fotos.push(b);
+    const comprimida = await new Promise(r=>{
+      const img = new Image(); const fr = new FileReader();
+      fr.onload = ()=>{ img.onload = ()=>{ const canvas = document.createElement('canvas'); let w = img.width, h = img.height; const max = 1000; if(w > max || h > max){ const escala = Math.min(max/w, max/h); w = Math.floor(w*escala); h = Math.floor(h*escala); } canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h); r(canvas.toDataURL('image/jpeg', 0.6)); }; img.src = fr.result; };
+      fr.readAsDataURL(file);
+    });
+    a.fotos.push(comprimida);
   }
   input.value=""; renderizarAndares();
 }
 function removerFoto(id, i){ const a = andares.find(x=>x.id===id); a.fotos.splice(i,1); renderizarAndares(); }
-
-// Torre outra
-document.getElementById('torre').addEventListener('change', function(){
-  document.getElementById('torreOutra').style.display = this.value==="OUTRA" ? "block" : "none";
-});
-
-// Assinatura
-const canvas = document.getElementById('canvas-assinatura');
-const ctx = canvas.getContext('2d');
-let desenhando=false; ctx.strokeStyle="#000"; ctx.lineWidth=2.5; ctx.lineCap="round";
+document.getElementById('torre').addEventListener('change', function(){ document.getElementById('torreOutra').style.display = this.value==="OUTRA" ? "block" : "none"; });
+const canvas = document.getElementById('canvas-assinatura'); const ctx = canvas.getContext('2d'); let desenhando=false; ctx.strokeStyle="#000"; ctx.lineWidth=2.5; ctx.lineCap="round";
 function pos(e){ const r=canvas.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:(t.clientX-r.left)*(canvas.width/r.width), y:(t.clientY-r.top)*(canvas.height/r.height)}; }
 canvas.addEventListener('mousedown', e=>{desenhando=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y);});
 canvas.addEventListener('mousemove', e=>{if(!desenhando) return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke();});
@@ -179,46 +127,22 @@ canvas.addEventListener('touchend', ()=>desenhando=false);
 function limparAssinatura(){ ctx.clearRect(0,0,canvas.width,canvas.height); }
 function estaAssinado(){ const d=ctx.getImageData(0,0,canvas.width,canvas.height).data; for(let i=3;i<d.length;i+=4){ if(d[i]!==0) return true; } return false; }
 function mostrar(msg,classe){ const s=document.getElementById('status'); s.textContent=msg; s.className=classe; s.style.display="block"; }
-
-// Inicia com 1 andar
 adicionarAndarRelatorio();
-
-// GERAR PDF COMPLETO - MANDA TUDO PRO APPS SCRIPT / SHEETS
 async function gerarRelatorioCompleto(){
-  const nome = document.getElementById('nome').value.trim();
-  const setor = document.getElementById('setor').value.trim();
-  let torre = document.getElementById('torre').value;
-  if(torre==="OUTRA") torre = document.getElementById('torreOutra').value.trim() || "Outra Torre";
+  const nome = document.getElementById('nome').value.trim(); const setor = document.getElementById('setor').value.trim();
+  let torre = document.getElementById('torre').value; if(torre==="OUTRA") torre = document.getElementById('torreOutra').value.trim() || "Outra Torre";
   if(!nome || !setor){ mostrar("⚠️ Preencha Nome e Setor!", "erro"); return; }
   if(!estaAssinado()){ mostrar("⚠️ Assine antes de gerar!", "erro"); return; }
-  // Valida cada andar
-  for(let i=0;i<andares.length;i++){
-    const a = andares[i];
-    const andarFinal = a.andar==="OUTRO" ? a.andarOutro.trim() : a.andar;
-    if(!andarFinal){ mostrar("⚠️ Preencha o andar "+(i+1), "erro"); return; }
-    if(!a.descricao.trim()){ mostrar("⚠️ Preencha a descrição do andar "+(i+1), "erro"); return; }
-  }
-  if(!URL_SCRIPT || URL_SCRIPT.includes("COLE_AQUI")){ mostrar("⚠️ Cole o link do Apps Script no topo do código, em URL_SCRIPT", "erro"); return; }
+  for(let i=0;i<andares.length;i++){ const a = andares[i]; const andarFinal = a.andar==="OUTRO" ? a.andarOutro.trim() : a.andar; if(!andarFinal){ mostrar("⚠️ Preencha o andar "+(i+1), "erro"); return; } if(!a.descricao.trim()){ mostrar("⚠️ Preencha a descrição do andar "+(i+1), "erro"); return; } }
   const btn = document.getElementById('btnGerar'); btn.disabled=true; btn.textContent="GERANDO PDF COMPLETO...";
-  mostrar("⏳ Gerando PDF com "+andares.length+" andar(es)...", "carregando");
-  document.getElementById('areaPdf').innerHTML="";
-
-  const lista = andares.map(a=>({
-    andar: a.andar==="OUTRO" ? a.andarOutro.trim() : a.andar,
-    servico: a.servico,
-    descricao: a.descricao,
-    fotos: a.fotos
-  }));
-
+  mostrar("⏳ Gerando PDF com "+andares.length+" andar(es)...", "carregando"); document.getElementById('areaPdf').innerHTML="";
+  const lista = andares.map(a=>({ andar: a.andar==="OUTRO" ? a.andarOutro.trim() : a.andar, servico: a.servico, descricao: a.descricao, fotos: a.fotos }));
   const dados = { nome, setor, torre, andares: lista, assinatura: canvas.toDataURL("image/png"), fotos: lista.flatMap(x=>x.fotos) };
-
   try{
     const res = await fetch(URL_SCRIPT, { method:"POST", body: JSON.stringify(dados) });
     const json = JSON.parse(await res.text());
-    if(json.status==="OK"){
-      mostrar("✅ Pronto! "+andares.length+" andar(es) salvos e PDF completo gerado!", "ok");
-      if(json.pdf){ document.getElementById('areaPdf').innerHTML = `<a class="link-pdf" href="${json.pdf}" target="_blank">📄 ABRIR PDF COMPLETO - ${andares.length} ANDAR(ES)</a>`; window.open(json.pdf,"_blank"); }
-    } else { mostrar("❌ Erro: "+json.erro, "erro"); }
+    if(json.status==="OK"){ mostrar("✅ Pronto! "+andares.length+" andar(es) salvos e PDF completo gerado!", "ok"); if(json.pdf){ document.getElementById('areaPdf').innerHTML = `<a class="link-pdf" href="${json.pdf}" target="_blank">📄 ABRIR PDF COMPLETO - ${andares.length} ANDAR(ES)</a>`; window.open(json.pdf,"_blank"); } }
+    else { mostrar("❌ Erro: "+json.erro, "erro"); }
   } catch(e){ mostrar("❌ Erro de conexão. Confira o link do Apps Script e se está como 'Qualquer pessoa'.", "erro"); }
   btn.disabled=false; btn.textContent="ASSINAR E GERAR 1 PDF COMPLETO COM TODOS OS ANDARES";
 }
