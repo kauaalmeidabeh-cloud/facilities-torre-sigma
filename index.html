@@ -7,7 +7,7 @@
 <style>
   *{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
   body{margin:0;background:#050510;color:#fff}
-  .topo{background:linear-gradient(90deg,#000000,#1e1b4b,#2563eb);padding:30px 20px;text-align:center;border-bottom:3px solid #8b5cf6}
+  .topo{background:linear-gradient(90deg,#000000,#1e1b4b,#2563eb);padding:28px 20px;text-align:center;border-bottom:3px solid #8b5cf6}
   .topo h1{margin:0;font-size:34px;letter-spacing:5px;background:linear-gradient(90deg,#60a5fa,#a78bfa,#ffffff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
   .topo p{margin:6px 0 0;color:#c4b5fd;font-weight:bold;letter-spacing:1px}
   .container{max-width:620px;margin:0 auto;padding:20px}
@@ -22,7 +22,9 @@
   .btn-gerar{width:100%;background:linear-gradient(90deg,#2563eb,#7c3aed,#4f46e5);color:#fff;border:none;padding:18px;border-radius:14px;font-size:17px;font-weight:900;cursor:pointer;margin-top:10px;box-shadow:0 6px 20px rgba(124,58,237,.5)}
   .btn-gerar:disabled{opacity:.5}
   .btn-add{width:100%;background:#0f0f25;border:1px dashed #8b5cf6;color:#c4b5fd;padding:12px;border-radius:12px;font-weight:700;cursor:pointer;margin-top:10px}
-  .btn-add-foto{background:#1e1b4b;border:1px solid #4f46e5;color:#fff;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+  .btn-foto{flex:1;background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;border:none;padding:14px 10px;border-radius:12px;font-weight:800;cursor:pointer;font-size:14px}
+  .btn-foto2{flex:1;background:#0f0f25;border:1px solid #8b5cf6;color:#c4b5fd;padding:14px 10px;border-radius:12px;font-weight:800;cursor:pointer;font-size:14px}
+  .badge-contador{display:inline-block;background:#7c3aed;color:#fff;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800}
   #status{text-align:center;padding:12px;border-radius:10px;margin-top:12px;display:none;font-weight:700}
   .ok{background:#14532d;color:#bbf7d0;display:block!important}
   .erro{background:#7f1d1d;color:#fecaca;display:block!important}
@@ -41,8 +43,10 @@
     <label>Nome do Solicitante *</label><input id="nome" placeholder="Ex: Kauã Almeida">
     <label>Setor / Cargo *</label><input id="setor" placeholder="Ex: Facilities">
     <label>Torre *</label><select id="torre"><option>Torre Sigma</option><option>Torre Alpha</option><option>Torre Beta</option></select>
-    <label>Andar * - 5 Subs solos + Térreo + 32 Andares</label>
-    <select id="andar" onchange="verificarOutroAndar()">
+
+    <label>Andar * <span class="badge-contador" id="contadorAndares">Total: 40 andares</span></label>
+    <p style="font-size:12px;color:#94a3b8;margin:0 0 5px;">5 Subs solos + Térreo + 32 Andares + Cobertura + <span id="textoAndarAtual">Selecione um andar</span></p>
+    <select id="andar" onchange="atualizarAndarAtual()">
       <option>Subsolo 5 - SS5</option>
       <option>Subsolo 4 - SS4</option>
       <option>Subsolo 3 - SS3</option>
@@ -62,10 +66,10 @@
 
     <div id="areaOutroAndar" style="display:none;margin-top:10px;background:#1e1b4b;padding:12px;border-radius:12px;border:1px dashed #8b5cf6;">
       <label style="margin-top:0;">Digite o novo andar:</label>
-      <input id="andarOutro" placeholder="Ex: 33º Andar, Mezanino, Heliponto, Galpão...">
+      <input id="andarOutro" placeholder="Ex: 33º Andar, Mezanino, Heliponto...">
       <button class="btn-add" onclick="adicionarNovoAndar()">✅ ADICIONAR ESSE ANDAR NA LISTA</button>
-      <p style="font-size:12px;color:#c4b5fd;margin:8px 0 0;">Depois de adicionar, ele fica salvo e aparece na lista sempre.</p>
     </div>
+    <button class="btn-add" onclick="mostrarOutroAndar()">➕ ADICIONAR OUTRO ANDAR / ANDAR PERSONALIZADO</button>
 
     <label>Tipo de Serviço *</label><select id="servico"><option>Manutenção</option><option>Limpeza</option><option>Elétrica</option><option>Hidráulica</option><option>Ar Condicionado</option><option>Outros</option></select>
     <label>Descrição do Serviço *</label><textarea id="descricao" placeholder="Ex: Troca de lâmpada no corredor do 15º andar..."></textarea>
@@ -73,11 +77,16 @@
 
   <div class="card">
     <h2>📸 Fotos por Andar - Até 20 fotos</h2>
-    <p style="font-size:13px;color:#c7d2fe;margin:0 0 10px;">Pode ir adicionando aos poucos. <b><span id="contadorFotos">0 / 20 fotos</span></b> - Clique no ❌ pra apagar uma foto.</p>
-    <input type="file" id="fotos" accept="image/*" multiple capture="environment" style="display:none;">
-    <button class="btn-add-foto" onclick="document.getElementById('fotos').click()">📷 ADICIONAR FOTOS +</button>
-    <button class="btn-add-foto" onclick="limparFotos()" style="background:#3f1d1d;border-color:#ef4444;">🗑️ Limpar todas</button>
+    <p style="font-size:13px;color:#c7d2fe;margin:0 0 10px;">Escolha como quer enviar. Pode misturar os dois. <b><span id="contadorFotos">0 / 20 fotos</span></b></p>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-foto" onclick="document.getElementById('inputCamera').click()">📷 TIRAR FOTO</button>
+      <button class="btn-foto2" onclick="document.getElementById('inputGaleria').click()">🖼️ GALERIA</button>
+    </div>
+    <input type="file" id="inputCamera" accept="image/*" capture="environment" multiple style="display:none;">
+    <input type="file" id="inputGaleria" accept="image/*" multiple style="display:none;">
+    <button class="btn-add" onclick="limparFotos()">🗑️ Limpar todas as fotos</button>
     <div id="previewFotos" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;"></div>
+    <p style="font-size:12px;color:#94a3b8;margin:10px 0 0;">Clique no ❌ em cima da foto pra apagar só ela.</p>
   </div>
 
   <div class="card">
@@ -95,7 +104,25 @@
 <script>
 const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwKueidySnk1VuKO9SZ5zWKFnNDRjrZtWPoY9tALUwYwwqvkTyEtIB9A3ktZ-juBWcRFg/exec";
 
-// --- ANDARES EXTRAS SALVOS ---
+// --- ANDARES + CONTADOR ---
+function atualizarContadorAndares(){
+  const sel = document.getElementById('andar');
+  const total = [...sel.options].filter(o=>o.value!=="OUTRO").length;
+  document.getElementById('contadorAndares').textContent = "Total: " + total + " andares";
+}
+function atualizarAndarAtual(){
+  const sel = document.getElementById('andar');
+  const idx = sel.selectedIndex + 1;
+  const val = sel.value;
+  if(val==="OUTRO"){ document.getElementById('areaOutroAndar').style.display="block"; document.getElementById('textoAndarAtual').textContent="Digitando outro andar..."; return; }
+  document.getElementById('areaOutroAndar').style.display="none";
+  document.getElementById('textoAndarAtual').textContent = "Andar " + idx + " de " + ([...sel.options].filter(o=>o.value!=="OUTRO").length) + " • " + val;
+}
+function mostrarOutroAndar(){
+  document.getElementById('areaOutroAndar').style.display="block";
+  document.getElementById('andar').value="OUTRO";
+  document.getElementById('andarOutro').focus();
+}
 function carregarAndaresExtras(){
   const extras = JSON.parse(localStorage.getItem("andaresExtras") || "[]");
   const select = document.getElementById('andar');
@@ -104,12 +131,9 @@ function carregarAndaresExtras(){
       const opt = document.createElement('option'); opt.text = a; select.add(opt, select.options[select.options.length-1]);
     }
   });
+  atualizarContadorAndares();
 }
 carregarAndaresExtras();
-function verificarOutroAndar(){
-  const v = document.getElementById('andar').value;
-  document.getElementById('areaOutroAndar').style.display = (v==="OUTRO") ? "block" : "none";
-}
 function adicionarNovoAndar(){
   const novo = document.getElementById('andarOutro').value.trim();
   if(!novo){ alert("Digite o nome do andar primeiro!"); return; }
@@ -121,7 +145,8 @@ function adicionarNovoAndar(){
   select.value = novo;
   document.getElementById('areaOutroAndar').style.display="none";
   document.getElementById('andarOutro').value="";
-  alert("✅ Andar '"+novo+"' adicionado e salvo!");
+  atualizarContadorAndares(); atualizarAndarAtual();
+  alert("✅ Andar '"+novo+"' adicionado! Agora são " + ([...select.options].filter(o=>o.value!=="OUTRO").length) + " andares.");
 }
 function pegarAndarFinal(){
   const sel = document.getElementById('andar').value;
@@ -131,6 +156,7 @@ function pegarAndarFinal(){
   }
   return sel;
 }
+atualizarContadorAndares();
 
 // --- ASSINATURA ---
 const canvas = document.getElementById('canvas-assinatura');
@@ -148,7 +174,7 @@ function limparAssinatura(){ ctx.clearRect(0,0,canvas.width,canvas.height); }
 function estaAssinado(){ const d = ctx.getImageData(0,0,canvas.width,canvas.height).data; for(let i=3;i<d.length;i+=4){ if(d[i]!==0) return true; } return false; }
 function mostrar(msg,classe){ const s=document.getElementById('status'); s.textContent=msg; s.className=classe; s.style.display="block"; }
 
-// --- FOTOS - ADICIONA AOS POUCOS ATÉ 20 ---
+// --- FOTOS - CÂMERA + GALERIA ---
 let fotosBase64 = [];
 function atualizarPreviewFotos(){
   const preview = document.getElementById('previewFotos'); preview.innerHTML = "";
@@ -158,16 +184,18 @@ function atualizarPreviewFotos(){
   document.getElementById('contadorFotos').textContent = fotosBase64.length + " / 20 fotos";
 }
 function removerFoto(i){ fotosBase64.splice(i,1); atualizarPreviewFotos(); }
-function limparFotos(){ fotosBase64=[]; atualizarPreviewFotos(); document.getElementById('fotos').value=""; }
-document.getElementById('fotos').addEventListener('change', async (e) => {
-  if(fotosBase64.length + e.target.files.length > 20){ alert("Máximo 20 fotos no total!"); e.target.value=""; return; }
-  for(const file of e.target.files){
+function limparFotos(){ fotosBase64=[]; atualizarPreviewFotos(); }
+async function processarFotos(input){
+  if(fotosBase64.length + input.files.length > 20){ alert("Máximo 20 fotos no total!"); input.value=""; return; }
+  for(const file of input.files){
     const base64 = await new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(file); });
     fotosBase64.push(base64);
   }
   atualizarPreviewFotos();
-  e.target.value="";
-});
+  input.value="";
+}
+document.getElementById('inputCamera').addEventListener('change', function(){ processarFotos(this); });
+document.getElementById('inputGaleria').addEventListener('change', function(){ processarFotos(this); });
 
 async function assinarEGerarPDF(){
   const nome = document.getElementById('nome').value.trim();
