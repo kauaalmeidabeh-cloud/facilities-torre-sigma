@@ -21,12 +21,16 @@
   .btn-limpar{background:#1e1b4b;color:#fff;border:1px solid #4f46e5;padding:10px 18px;border-radius:20px;margin-top:10px;cursor:pointer}
   .btn-gerar{width:100%;background:linear-gradient(90deg,#2563eb,#7c3aed,#4f46e5);color:#fff;border:none;padding:18px;border-radius:14px;font-size:17px;font-weight:900;cursor:pointer;margin-top:10px;box-shadow:0 6px 20px rgba(124,58,237,.5)}
   .btn-gerar:disabled{opacity:.5}
+  .btn-add{width:100%;background:#0f0f25;border:1px dashed #8b5cf6;color:#c4b5fd;padding:12px;border-radius:12px;font-weight:700;cursor:pointer;margin-top:10px}
+  .btn-add-foto{background:#1e1b4b;border:1px solid #4f46e5;color:#fff;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
   #status{text-align:center;padding:12px;border-radius:10px;margin-top:12px;display:none;font-weight:700}
   .ok{background:#14532d;color:#bbf7d0;display:block!important}
   .erro{background:#7f1d1d;color:#fecaca;display:block!important}
   .carregando{background:#1e3a8a;color:#bfdbfe;display:block!important}
   .link-pdf{display:block;text-align:center;background:#fff;color:#000;padding:14px;border-radius:12px;font-weight:800;text-decoration:none;margin-top:12px}
+  .foto-box{position:relative}
   .foto-mini{width:105px;height:105px;object-fit:cover;border-radius:12px;border:2px solid #8b5cf6}
+  .foto-x{position:absolute;top:-8px;right:-8px;background:#ef4444;color:#fff;border:none;width:26px;height:26px;border-radius:50%;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body>
@@ -38,68 +42,97 @@
     <label>Setor / Cargo *</label><input id="setor" placeholder="Ex: Facilities">
     <label>Torre *</label><select id="torre"><option>Torre Sigma</option><option>Torre Alpha</option><option>Torre Beta</option></select>
     <label>Andar * - 5 Subs solos + Térreo + 32 Andares</label>
-    <select id="andar">
+    <select id="andar" onchange="verificarOutroAndar()">
       <option>Subsolo 5 - SS5</option>
       <option>Subsolo 4 - SS4</option>
       <option>Subsolo 3 - SS3</option>
       <option>Subsolo 2 - SS2</option>
       <option>Subsolo 1 - SS1</option>
       <option>Térreo</option>
-      <option>1º Andar</option>
-      <option>2º Andar</option>
-      <option>3º Andar</option>
-      <option>4º Andar</option>
-      <option>5º Andar</option>
-      <option>6º Andar</option>
-      <option>7º Andar</option>
-      <option>8º Andar</option>
-      <option>9º Andar</option>
-      <option>10º Andar</option>
-      <option>11º Andar</option>
-      <option>12º Andar</option>
-      <option>13º Andar</option>
-      <option>14º Andar</option>
-      <option>15º Andar</option>
-      <option>16º Andar</option>
-      <option>17º Andar</option>
-      <option>18º Andar</option>
-      <option>19º Andar</option>
-      <option>20º Andar</option>
-      <option>21º Andar</option>
-      <option>22º Andar</option>
-      <option>23º Andar</option>
-      <option>24º Andar</option>
-      <option>25º Andar</option>
-      <option>26º Andar</option>
-      <option>27º Andar</option>
-      <option>28º Andar</option>
-      <option>29º Andar</option>
-      <option>30º Andar</option>
-      <option>31º Andar</option>
-      <option>32º Andar</option>
+      <option>1º Andar</option><option>2º Andar</option><option>3º Andar</option><option>4º Andar</option><option>5º Andar</option>
+      <option>6º Andar</option><option>7º Andar</option><option>8º Andar</option><option>9º Andar</option><option>10º Andar</option>
+      <option>11º Andar</option><option>12º Andar</option><option>13º Andar</option><option>14º Andar</option><option>15º Andar</option>
+      <option>16º Andar</option><option>17º Andar</option><option>18º Andar</option><option>19º Andar</option><option>20º Andar</option>
+      <option>21º Andar</option><option>22º Andar</option><option>23º Andar</option><option>24º Andar</option><option>25º Andar</option>
+      <option>26º Andar</option><option>27º Andar</option><option>28º Andar</option><option>29º Andar</option><option>30º Andar</option>
+      <option>31º Andar</option><option>32º Andar</option>
       <option>Cobertura</option>
+      <option value="OUTRO">➕ Outro / Digitar outro andar...</option>
     </select>
+
+    <div id="areaOutroAndar" style="display:none;margin-top:10px;background:#1e1b4b;padding:12px;border-radius:12px;border:1px dashed #8b5cf6;">
+      <label style="margin-top:0;">Digite o novo andar:</label>
+      <input id="andarOutro" placeholder="Ex: 33º Andar, Mezanino, Heliponto, Galpão...">
+      <button class="btn-add" onclick="adicionarNovoAndar()">✅ ADICIONAR ESSE ANDAR NA LISTA</button>
+      <p style="font-size:12px;color:#c4b5fd;margin:8px 0 0;">Depois de adicionar, ele fica salvo e aparece na lista sempre.</p>
+    </div>
+
     <label>Tipo de Serviço *</label><select id="servico"><option>Manutenção</option><option>Limpeza</option><option>Elétrica</option><option>Hidráulica</option><option>Ar Condicionado</option><option>Outros</option></select>
     <label>Descrição do Serviço *</label><textarea id="descricao" placeholder="Ex: Troca de lâmpada no corredor do 15º andar..."></textarea>
   </div>
+
   <div class="card">
-    <h2>📸 Fotos por Andar - Máx 6 fotos</h2>
-    <p style="font-size:13px;color:#c7d2fe;margin:0 0 10px;">Tire 3 do antes e 3 do depois desse andar. <b><span id="contadorFotos">0 / 6 fotos</span></b></p>
-    <input type="file" id="fotos" accept="image/*" multiple capture="environment">
+    <h2>📸 Fotos por Andar - Até 20 fotos</h2>
+    <p style="font-size:13px;color:#c7d2fe;margin:0 0 10px;">Pode ir adicionando aos poucos. <b><span id="contadorFotos">0 / 20 fotos</span></b> - Clique no ❌ pra apagar uma foto.</p>
+    <input type="file" id="fotos" accept="image/*" multiple capture="environment" style="display:none;">
+    <button class="btn-add-foto" onclick="document.getElementById('fotos').click()">📷 ADICIONAR FOTOS +</button>
+    <button class="btn-add-foto" onclick="limparFotos()" style="background:#3f1d1d;border-color:#ef4444;">🗑️ Limpar todas</button>
     <div id="previewFotos" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;"></div>
   </div>
+
   <div class="card">
     <h2>✍️ Assinatura</h2>
     <p style="font-size:13px;color:#c7d2fe;margin:0 0 10px;">Assine com o dedo ou mouse:</p>
     <canvas id="canvas-assinatura" width="520" height="180"></canvas>
     <button class="btn-limpar" onclick="limparAssinatura()">🗑️ Limpar assinatura</button>
   </div>
+
   <button id="btnGerar" class="btn-gerar" onclick="assinarEGerarPDF()">ASSINAR E GERAR 1 PDF COMPLETO</button>
   <div id="status"></div><div id="areaPdf"></div>
   <p style="text-align:center;color:#64748b;font-size:12px;">Azul • Roxo • Preto • Profissional - Torre Sigma</p>
 </div>
+
 <script>
 const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwKueidySnk1VuKO9SZ5zWKFnNDRjrZtWPoY9tALUwYwwqvkTyEtIB9A3ktZ-juBWcRFg/exec";
+
+// --- ANDARES EXTRAS SALVOS ---
+function carregarAndaresExtras(){
+  const extras = JSON.parse(localStorage.getItem("andaresExtras") || "[]");
+  const select = document.getElementById('andar');
+  extras.forEach(a => {
+    if(![...select.options].some(o=>o.text===a)){
+      const opt = document.createElement('option'); opt.text = a; select.add(opt, select.options[select.options.length-1]);
+    }
+  });
+}
+carregarAndaresExtras();
+function verificarOutroAndar(){
+  const v = document.getElementById('andar').value;
+  document.getElementById('areaOutroAndar').style.display = (v==="OUTRO") ? "block" : "none";
+}
+function adicionarNovoAndar(){
+  const novo = document.getElementById('andarOutro').value.trim();
+  if(!novo){ alert("Digite o nome do andar primeiro!"); return; }
+  const select = document.getElementById('andar');
+  if([...select.options].some(o=>o.text===novo)){ alert("Esse andar já existe!"); return; }
+  const extras = JSON.parse(localStorage.getItem("andaresExtras") || "[]");
+  extras.push(novo); localStorage.setItem("andaresExtras", JSON.stringify(extras));
+  const opt = document.createElement('option'); opt.text = novo; select.add(opt, select.options[select.options.length-1]);
+  select.value = novo;
+  document.getElementById('areaOutroAndar').style.display="none";
+  document.getElementById('andarOutro').value="";
+  alert("✅ Andar '"+novo+"' adicionado e salvo!");
+}
+function pegarAndarFinal(){
+  const sel = document.getElementById('andar').value;
+  if(sel==="OUTRO"){
+    const outro = document.getElementById('andarOutro').value.trim();
+    return outro || "Outro Andar";
+  }
+  return sel;
+}
+
+// --- ASSINATURA ---
 const canvas = document.getElementById('canvas-assinatura');
 const ctx = canvas.getContext('2d');
 let desenhando = false;
@@ -114,23 +147,33 @@ canvas.addEventListener('touchend', ()=> desenhando=false);
 function limparAssinatura(){ ctx.clearRect(0,0,canvas.width,canvas.height); }
 function estaAssinado(){ const d = ctx.getImageData(0,0,canvas.width,canvas.height).data; for(let i=3;i<d.length;i+=4){ if(d[i]!==0) return true; } return false; }
 function mostrar(msg,classe){ const s=document.getElementById('status'); s.textContent=msg; s.className=classe; s.style.display="block"; }
+
+// --- FOTOS - ADICIONA AOS POUCOS ATÉ 20 ---
 let fotosBase64 = [];
-document.getElementById('fotos').addEventListener('change', async (e) => {
-  if(e.target.files.length > 6){ alert("Máximo 6 fotos por andar!"); e.target.value=""; return; }
-  fotosBase64 = [];
+function atualizarPreviewFotos(){
   const preview = document.getElementById('previewFotos'); preview.innerHTML = "";
+  fotosBase64.forEach((base64, i)=>{
+    preview.innerHTML += `<div class="foto-box"><img src="${base64}" class="foto-mini"><button class="foto-x" onclick="removerFoto(${i})">✕</button></div>`;
+  });
+  document.getElementById('contadorFotos').textContent = fotosBase64.length + " / 20 fotos";
+}
+function removerFoto(i){ fotosBase64.splice(i,1); atualizarPreviewFotos(); }
+function limparFotos(){ fotosBase64=[]; atualizarPreviewFotos(); document.getElementById('fotos').value=""; }
+document.getElementById('fotos').addEventListener('change', async (e) => {
+  if(fotosBase64.length + e.target.files.length > 20){ alert("Máximo 20 fotos no total!"); e.target.value=""; return; }
   for(const file of e.target.files){
     const base64 = await new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(file); });
     fotosBase64.push(base64);
-    preview.innerHTML += `<img src="${base64}" class="foto-mini">`;
   }
-  document.getElementById('contadorFotos').textContent = fotosBase64.length + " / 6 fotos";
+  atualizarPreviewFotos();
+  e.target.value="";
 });
+
 async function assinarEGerarPDF(){
   const nome = document.getElementById('nome').value.trim();
   const setor = document.getElementById('setor').value.trim();
   const torre = document.getElementById('torre').value;
-  const andar = document.getElementById('andar').value;
+  const andar = pegarAndarFinal();
   const servico = document.getElementById('servico').value;
   const descricao = document.getElementById('descricao').value.trim();
   if(!nome || !setor || !descricao){ mostrar("⚠️ Preencha Nome, Setor e Descrição!", "erro"); return; }
