@@ -72,7 +72,7 @@ function optionsAndar(selValor){
 }
 function adicionarAndarRelatorio(){
   contadorId++; const id = contadorId;
-  andares.push({id, andar: "1º Andar", andarOutro:"", servico:"Manutenção", descricao:"", fotos:[]});
+  andares.push({id, andar: "1º Andar", andarOutro:"", servico:"Manutenção", servicoOutro:"", descricao:"", fotos:[]});
   renderizarAndares();
 }
 function removerAndarRelatorio(id){ if(andares.length<=1){ alert("Precisa ter pelo menos 1 andar no relatório!"); return; } andares = andares.filter(a=>a.id!==id); renderizarAndares(); }
@@ -86,7 +86,11 @@ function renderizarAndares(){
       <div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="margin:0;">🏢 Relatório ${idx+1} - ${andarExibir}</h2><span class="badge">${a.fotos.length} foto(s)</span></div>
       <label>Andar Executado *</label><select onchange="atualizarAndar(${a.id}, this.value)">${optionsAndar(a.andar)}</select>
       <input placeholder="Digite outro andar: Ex: 33º Andar, Mezanino..." value="${a.andarOutro}" oninput="atualizarAndarOutro(${a.id}, this.value)" style="display:${a.andar==='OUTRO'?'block':'none'};margin-top:8px;" id="outro-${a.id}">
-      <label>Serviço Executado *</label><select onchange="atualizarCampo(${a.id},'servico',this.value)"><option ${a.servico==='Manutenção'?'selected':''}>Manutenção</option><option ${a.servico==='Limpeza'?'selected':''}>Limpeza</option><option ${a.servico==='Elétrica'?'selected':''}>Elétrica</option><option ${a.servico==='Hidráulica'?'selected':''}>Hidráulica</option><option ${a.servico==='Ar Condicionado'?'selected':''}>Ar Condicionado</option><option ${a.servico==='Outros'?'selected':''}>Outros</option></select>
+      <label>Serviço Executado *</label><select onchange="atualizarServico(${a.id}, this.value)"><option ${a.servico==='Manutenção'?'selected':''}>Manutenção</option><option ${a.servico==='Limpeza'?'selected':''}>Limpeza</option><option ${a.servico==='Elétrica'?'selected':''}>Elétrica</option><option ${a.servico==='Hidráulica'?'selected':''}>Hidráulica</option><option ${a.servico==='Ar Condicionado'?'selected':''}>Ar Condicionado</option><option ${a.servico==='Outros'?'selected':''}>Outros</option></select>
+      <div style="display:${a.servico==='Outros'?'block':'none'};">
+        <label>Descreva o serviço executado *</label>
+        <input placeholder="Ex: Pintura, Marcenaria, Troca de fechadura, Vidraçaria..." value="${a.servicoOutro}" oninput="atualizarCampo(${a.id},'servicoOutro',this.value)">
+      </div>
       <label>O que foi executado nesse andar? *</label><textarea placeholder="Ex: Troca de lâmpadas, manutenção no banheiro..." oninput="atualizarCampo(${a.id},'descricao',this.value)">${a.descricao}</textarea>
       <label>📸 Fotos desse andar - Até 20</label>
       <div style="display:flex;gap:10px;"><button class="btn-foto" onclick="document.getElementById('cam-${a.id}').click()">📷 TIRAR FOTO</button><button class="btn-foto2" onclick="document.getElementById('gal-${a.id}').click()">🖼️ GALERIA</button></div>
@@ -99,6 +103,7 @@ function renderizarAndares(){
   document.getElementById('contadorAndaresRelatorio').textContent = andares.length + (andares.length>1 ? " andares no relatório" : " andar no relatório");
 }
 function atualizarAndar(id, val){ const a = andares.find(x=>x.id===id); a.andar = val; renderizarAndares(); }
+function atualizarServico(id, val){ const a = andares.find(x=>x.id===id); a.servico = val; renderizarAndares(); }
 function atualizarAndarOutro(id, val){ const a = andares.find(x=>x.id===id); a.andarOutro = val; }
 function atualizarCampo(id, campo, val){ const a = andares.find(x=>x.id===id); a[campo]=val; }
 async function addFotos(id, input){
@@ -133,10 +138,10 @@ async function gerarRelatorioCompleto(){
   let torre = document.getElementById('torre').value; if(torre==="OUTRA") torre = document.getElementById('torreOutra').value.trim() || "Outra Torre";
   if(!nome || !setor){ mostrar("⚠️ Preencha Nome e Setor!", "erro"); return; }
   if(!estaAssinado()){ mostrar("⚠️ Assine antes de gerar!", "erro"); return; }
-  for(let i=0;i<andares.length;i++){ const a = andares[i]; const andarFinal = a.andar==="OUTRO" ? a.andarOutro.trim() : a.andar; if(!andarFinal){ mostrar("⚠️ Preencha o andar "+(i+1), "erro"); return; } if(!a.descricao.trim()){ mostrar("⚠️ Preencha a descrição do andar "+(i+1), "erro"); return; } }
+  for(let i=0;i<andares.length;i++){ const a = andares[i]; const andarFinal = a.andar==="OUTRO" ? a.andarOutro.trim() : a.andar; if(!andarFinal){ mostrar("⚠️ Preencha o andar "+(i+1), "erro"); return; } const servicoFinal = a.servico==="Outros" ? a.servicoOutro.trim() : a.servico; if(!servicoFinal){ mostrar("⚠️ Descreva o serviço do andar "+(i+1), "erro"); return; } if(!a.descricao.trim()){ mostrar("⚠️ Preencha a descrição do andar "+(i+1), "erro"); return; } }
   const btn = document.getElementById('btnGerar'); btn.disabled=true; btn.textContent="GERANDO PDF COMPLETO...";
   mostrar("⏳ Gerando PDF com "+andares.length+" andar(es)...", "carregando"); document.getElementById('areaPdf').innerHTML="";
-  const lista = andares.map(a=>({ andar: a.andar==="OUTRO" ? a.andarOutro.trim() : a.andar, servico: a.servico, descricao: a.descricao, fotos: a.fotos }));
+  const lista = andares.map(a=>({ andar: a.andar==="OUTRO" ? a.andarOutro.trim() : a.andar, servico: a.servico==="Outros" ? a.servicoOutro.trim() : a.servico, descricao: a.descricao, fotos: a.fotos }));
   const dados = { nome, setor, torre, andares: lista, assinatura: canvas.toDataURL("image/png"), fotos: lista.flatMap(x=>x.fotos) };
   try{
     const res = await fetch(URL_SCRIPT, { method:"POST", body: JSON.stringify(dados) });
