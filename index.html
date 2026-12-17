@@ -5,147 +5,149 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Facilities - Torre Sigma</title>
 <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-  body { margin: 0; background: #0a0a0a; color: #fff; }
-  .topo { background: #000; padding: 28px 20px; text-align: center; border-bottom: 3px solid #7c3aed; }
-  .topo h1 { margin: 0; font-size: 32px; letter-spacing: 4px; }
-  .topo p { margin: 5px 0 0; color: #a78bfa; font-weight: bold; letter-spacing: 1px; }
-  .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-  .card { background: #141414; border: 1px solid #2a2a2a; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
-  .card h2 { margin: 0 0 15px; font-size: 18px; color: #a78bfa; }
-  label { display: block; font-size: 13px; color: #ccc; margin: 12px 0 5px; font-weight: 600; }
-  input, select, textarea { width: 100%; background: #1f1f1f; border: 1px solid #333; color: #fff; border-radius: 10px; padding: 13px; font-size: 15px; outline: none; }
-  input:focus, select:focus, textarea:focus { border-color: #7c3aed; }
-  textarea { min-height: 90px; resize: vertical; }
-  #canvas-assinatura { width: 100%; height: 180px; background: #fff; border-radius: 12px; touch-action: none; cursor: crosshair; }
-  .btn-limpar { background: #2a2a2a; color: #fff; border: none; padding: 10px 18px; border-radius: 20px; margin-top: 10px; cursor: pointer; }
-  .btn-gerar { width: 100%; background: linear-gradient(90deg, #7c3aed, #4f46e5); color: #fff; border: none; padding: 18px; border-radius: 14px; font-size: 17px; font-weight: 800; cursor: pointer; margin-top: 10px; }
-  .btn-gerar:disabled { opacity: 0.5; }
-  #status { text-align: center; padding: 12px; border-radius: 10px; margin-top: 12px; display: none; font-weight: 700; }
-  .ok { background: #14532d; color: #bbf7d0; display: block !important; }
-  .erro { background: #7f1d1d; color: #fecaca; display: block !important; }
-  .carregando { background: #1e3a8a; color: #bfdbfe; display: block !important; }
-  .link-pdf { display: block; text-align: center; background: #fff; color: #000; padding: 14px; border-radius: 12px; font-weight: 800; text-decoration: none; margin-top: 12px; }
+  *{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+  body{margin:0;background:#050510;color:#fff}
+  .topo{background:linear-gradient(90deg,#000000,#1e1b4b,#2563eb);padding:30px 20px;text-align:center;border-bottom:3px solid #8b5cf6}
+  .topo h1{margin:0;font-size:34px;letter-spacing:5px;background:linear-gradient(90deg,#60a5fa,#a78bfa,#ffffff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .topo p{margin:6px 0 0;color:#c4b5fd;font-weight:bold;letter-spacing:1px}
+  .container{max-width:620px;margin:0 auto;padding:20px}
+  .card{background:linear-gradient(180deg,#12122a,#0a0a1a);border:1px solid #2e2e5a;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 8px 25px rgba(0,0,0,.5)}
+  .card h2{margin:0 0 10px;font-size:18px;color:#a78bfa}
+  label{display:block;font-size:13px;color:#c7d2fe;margin:13px 0 5px;font-weight:700}
+  input,select,textarea{width:100%;background:#0f0f25;border:1px solid #3b3b6d;color:#fff;border-radius:12px;padding:13px;font-size:15px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:#7c3aed;box-shadow:0 0 0 2px rgba(124,58,237,.4)}
+  textarea{min-height:90px}
+  #canvas-assinatura{width:100%;height:180px;background:#fff;border-radius:12px;touch-action:none}
+  .btn-limpar{background:#1e1b4b;color:#fff;border:1px solid #4f46e5;padding:10px 18px;border-radius:20px;margin-top:10px;cursor:pointer}
+  .btn-gerar{width:100%;background:linear-gradient(90deg,#2563eb,#7c3aed,#4f46e5);color:#fff;border:none;padding:18px;border-radius:14px;font-size:17px;font-weight:900;cursor:pointer;margin-top:10px;box-shadow:0 6px 20px rgba(124,58,237,.5)}
+  .btn-gerar:disabled{opacity:.5}
+  #status{text-align:center;padding:12px;border-radius:10px;margin-top:12px;display:none;font-weight:700}
+  .ok{background:#14532d;color:#bbf7d0;display:block!important}
+  .erro{background:#7f1d1d;color:#fecaca;display:block!important}
+  .carregando{background:#1e3a8a;color:#bfdbfe;display:block!important}
+  .link-pdf{display:block;text-align:center;background:#fff;color:#000;padding:14px;border-radius:12px;font-weight:800;text-decoration:none;margin-top:12px}
+  .foto-mini{width:105px;height:105px;object-fit:cover;border-radius:12px;border:2px solid #8b5cf6}
 </style>
 </head>
 <body>
-
-<div class="topo">
-  <h1>FACILITIES</h1>
-  <p>TORRE SIGMA • RELATÓRIO DE SERVIÇO</p>
-</div>
-
+<div class="topo"><h1>FACILITIES</h1><p>TORRE SIGMA • AZUL • ROXO • PRETO • PROFISSIONAL</p></div>
 <div class="container">
   <div class="card">
     <h2>📋 Dados do Serviço</h2>
-    <label>Nome do Solicitante *</label>
-    <input id="nome" placeholder="Ex: Kauã Almeida">
-    <label>Setor / Cargo *</label>
-    <input id="setor" placeholder="Ex: Facilities / Administrativo">
-    <label>Torre</label>
-    <select id="torre">
-      <option>Torre Sigma</option>
-      <option>Torre Alpha</option>
-      <option>Torre Beta</option>
-      <option>Outra</option>
+    <label>Nome do Solicitante *</label><input id="nome" placeholder="Ex: Kauã Almeida">
+    <label>Setor / Cargo *</label><input id="setor" placeholder="Ex: Facilities">
+    <label>Torre *</label><select id="torre"><option>Torre Sigma</option><option>Torre Alpha</option><option>Torre Beta</option></select>
+    <label>Andar * - 5 Subs solos + Térreo + 32 Andares</label>
+    <select id="andar">
+      <option>Subsolo 5 - SS5</option>
+      <option>Subsolo 4 - SS4</option>
+      <option>Subsolo 3 - SS3</option>
+      <option>Subsolo 2 - SS2</option>
+      <option>Subsolo 1 - SS1</option>
+      <option>Térreo</option>
+      <option>1º Andar</option>
+      <option>2º Andar</option>
+      <option>3º Andar</option>
+      <option>4º Andar</option>
+      <option>5º Andar</option>
+      <option>6º Andar</option>
+      <option>7º Andar</option>
+      <option>8º Andar</option>
+      <option>9º Andar</option>
+      <option>10º Andar</option>
+      <option>11º Andar</option>
+      <option>12º Andar</option>
+      <option>13º Andar</option>
+      <option>14º Andar</option>
+      <option>15º Andar</option>
+      <option>16º Andar</option>
+      <option>17º Andar</option>
+      <option>18º Andar</option>
+      <option>19º Andar</option>
+      <option>20º Andar</option>
+      <option>21º Andar</option>
+      <option>22º Andar</option>
+      <option>23º Andar</option>
+      <option>24º Andar</option>
+      <option>25º Andar</option>
+      <option>26º Andar</option>
+      <option>27º Andar</option>
+      <option>28º Andar</option>
+      <option>29º Andar</option>
+      <option>30º Andar</option>
+      <option>31º Andar</option>
+      <option>32º Andar</option>
+      <option>Cobertura</option>
     </select>
-    <label>Tipo de Serviço *</label>
-    <select id="servico">
-      <option>Manutenção</option>
-      <option>Limpeza</option>
-      <option>Elétrica</option>
-      <option>Hidráulica</option>
-      <option>Ar Condicionado</option>
-      <option>Outros</option>
-    </select>
-    <label>Descrição do Serviço *</label>
-    <textarea id="descricao" placeholder="Descreva o que foi feito..."></textarea>
+    <label>Tipo de Serviço *</label><select id="servico"><option>Manutenção</option><option>Limpeza</option><option>Elétrica</option><option>Hidráulica</option><option>Ar Condicionado</option><option>Outros</option></select>
+    <label>Descrição do Serviço *</label><textarea id="descricao" placeholder="Ex: Troca de lâmpada no corredor do 15º andar..."></textarea>
   </div>
-
+  <div class="card">
+    <h2>📸 Fotos por Andar - Máx 6 fotos</h2>
+    <p style="font-size:13px;color:#c7d2fe;margin:0 0 10px;">Tire 3 do antes e 3 do depois desse andar. <b><span id="contadorFotos">0 / 6 fotos</span></b></p>
+    <input type="file" id="fotos" accept="image/*" multiple capture="environment">
+    <div id="previewFotos" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;"></div>
+  </div>
   <div class="card">
     <h2>✍️ Assinatura</h2>
-    <p style="font-size:13px;color:#999;margin:0 0 10px;">Assine com o dedo ou mouse dentro do quadro branco:</p>
+    <p style="font-size:13px;color:#c7d2fe;margin:0 0 10px;">Assine com o dedo ou mouse:</p>
     <canvas id="canvas-assinatura" width="520" height="180"></canvas>
     <button class="btn-limpar" onclick="limparAssinatura()">🗑️ Limpar assinatura</button>
   </div>
-
   <button id="btnGerar" class="btn-gerar" onclick="assinarEGerarPDF()">ASSINAR E GERAR 1 PDF COMPLETO</button>
-  <div id="status"></div>
-  <div id="areaPdf"></div>
-  <p style="text-align:center;color:#666;font-size:12px;">Os dados vão direto para sua planilha e o PDF profissional é gerado no seu Drive.</p>
+  <div id="status"></div><div id="areaPdf"></div>
+  <p style="text-align:center;color:#64748b;font-size:12px;">Azul • Roxo • Preto • Profissional - Torre Sigma</p>
 </div>
-
 <script>
 const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwKueidySnk1VuKO9SZ5zWKFnNDRjrZtWPoY9tALUwYwwqvkTyEtIB9A3ktZ-juBWcRFg/exec";
-
-// --- ASSINATURA ---
 const canvas = document.getElementById('canvas-assinatura');
 const ctx = canvas.getContext('2d');
 let desenhando = false;
 ctx.strokeStyle = "#000"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
-
-function pos(e){
-  const r = canvas.getBoundingClientRect();
-  const t = e.touches ? e.touches[0] : e;
-  return { x: (t.clientX - r.left) * (canvas.width / r.width), y: (t.clientY - r.top) * (canvas.height / r.height) };
-}
-canvas.addEventListener('mousedown', e => { desenhando = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-canvas.addEventListener('mousemove', e => { if(!desenhando) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
-window.addEventListener('mouseup', () => desenhando = false);
-canvas.addEventListener('touchstart', e => { e.preventDefault(); desenhando = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, {passive:false});
-canvas.addEventListener('touchmove', e => { e.preventDefault(); if(!desenhando) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, {passive:false});
-canvas.addEventListener('touchend', () => desenhando = false);
-
+function pos(e){ const r = canvas.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return { x: (t.clientX - r.left)*(canvas.width/r.width), y: (t.clientY - r.top)*(canvas.height/r.height) }; }
+canvas.addEventListener('mousedown', e => { desenhando=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); });
+canvas.addEventListener('mousemove', e => { if(!desenhando) return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); });
+window.addEventListener('mouseup', ()=> desenhando=false);
+canvas.addEventListener('touchstart', e => { e.preventDefault(); desenhando=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); }, {passive:false});
+canvas.addEventListener('touchmove', e => { e.preventDefault(); if(!desenhando) return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); }, {passive:false});
+canvas.addEventListener('touchend', ()=> desenhando=false);
 function limparAssinatura(){ ctx.clearRect(0,0,canvas.width,canvas.height); }
-function estaAssinado(){
-  const d = ctx.getImageData(0,0,canvas.width,canvas.height).data;
-  for(let i=3;i<d.length;i+=4){ if(d[i] !== 0) return true; }
-  return false;
-}
-function mostrar(msg, classe){ const s = document.getElementById('status'); s.textContent = msg; s.className = classe; s.style.display = "block"; }
-
-// --- GERAR PDF + SALVAR NA PLANILHA ---
+function estaAssinado(){ const d = ctx.getImageData(0,0,canvas.width,canvas.height).data; for(let i=3;i<d.length;i+=4){ if(d[i]!==0) return true; } return false; }
+function mostrar(msg,classe){ const s=document.getElementById('status'); s.textContent=msg; s.className=classe; s.style.display="block"; }
+let fotosBase64 = [];
+document.getElementById('fotos').addEventListener('change', async (e) => {
+  if(e.target.files.length > 6){ alert("Máximo 6 fotos por andar!"); e.target.value=""; return; }
+  fotosBase64 = [];
+  const preview = document.getElementById('previewFotos'); preview.innerHTML = "";
+  for(const file of e.target.files){
+    const base64 = await new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(file); });
+    fotosBase64.push(base64);
+    preview.innerHTML += `<img src="${base64}" class="foto-mini">`;
+  }
+  document.getElementById('contadorFotos').textContent = fotosBase64.length + " / 6 fotos";
+});
 async function assinarEGerarPDF(){
   const nome = document.getElementById('nome').value.trim();
   const setor = document.getElementById('setor').value.trim();
   const torre = document.getElementById('torre').value;
+  const andar = document.getElementById('andar').value;
   const servico = document.getElementById('servico').value;
   const descricao = document.getElementById('descricao').value.trim();
-
   if(!nome || !setor || !descricao){ mostrar("⚠️ Preencha Nome, Setor e Descrição!", "erro"); return; }
-  if(!estaAssinado()){ mostrar("⚠️ Assine antes de gerar o PDF!", "erro"); return; }
-
-  const btn = document.getElementById('btnGerar');
-  btn.disabled = true; btn.textContent = "GERANDO PDF...";
-  mostrar("⏳ Salvando na planilha e gerando PDF profissional...", "carregando");
-  document.getElementById('areaPdf').innerHTML = "";
-
-  const dados = {
-    nome, setor, torre, servico, descricao,
-    assinatura: canvas.toDataURL("image/png")
-  };
-
-  try {
-    const res = await fetch(URL_SCRIPT, { method: "POST", body: JSON.stringify(dados) });
-    const txt = await res.text();
-    const json = JSON.parse(txt);
-
-    if(json.status === "OK"){
+  if(!estaAssinado()){ mostrar("⚠️ Assine antes de gerar!", "erro"); return; }
+  const btn = document.getElementById('btnGerar'); btn.disabled=true; btn.textContent="GERANDO PDF...";
+  mostrar("⏳ Salvando e gerando PDF com fotos...", "carregando");
+  document.getElementById('areaPdf').innerHTML="";
+  const dados = { nome, setor, torre, andar, servico, descricao, assinatura: canvas.toDataURL("image/png"), fotos: fotosBase64 };
+  try{
+    const res = await fetch(URL_SCRIPT, { method:"POST", body: JSON.stringify(dados) });
+    const json = JSON.parse(await res.text());
+    if(json.status==="OK"){
       mostrar("✅ Pronto! Salvo na planilha e PDF gerado!", "ok");
-      if(json.pdf){
-        document.getElementById('areaPdf').innerHTML = `<a class="link-pdf" href="${json.pdf}" target="_blank">📄 ABRIR PDF PROFISSIONAL</a>`;
-        window.open(json.pdf, "_blank");
-      }
-      // Limpa depois de 2s
-      setTimeout(()=>{ document.getElementById('descricao').value=""; limparAssinatura(); }, 2000);
-    } else {
-      mostrar("❌ Erro: " + json.erro, "erro");
-    }
-  } catch(e){
-    mostrar("❌ Erro de conexão. Verifique se o Apps Script está como 'Qualquer pessoa'.", "erro");
-  }
-
-  btn.disabled = false; btn.textContent = "ASSINAR E GERAR 1 PDF COMPLETO";
+      if(json.pdf){ document.getElementById('areaPdf').innerHTML = `<a class="link-pdf" href="${json.pdf}" target="_blank">📄 ABRIR PDF PROFISSIONAL</a>`; window.open(json.pdf,"_blank"); }
+    } else { mostrar("❌ Erro: "+json.erro, "erro"); }
+  } catch(e){ mostrar("❌ Erro de conexão. Confira se implantou Nova versão como 'Qualquer pessoa'.", "erro"); }
+  btn.disabled=false; btn.textContent="ASSINAR E GERAR 1 PDF COMPLETO";
 }
 </script>
 </body>
