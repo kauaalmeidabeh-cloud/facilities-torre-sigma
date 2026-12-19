@@ -35,11 +35,13 @@
   .foto-mini{width:100px;height:100px;object-fit:cover;border-radius:12px;border:2px solid #8b5cf6}
   .foto-x{position:absolute;top:-8px;right:-8px;background:#ef4444;color:#fff;border:none;width:26px;height:26px;border-radius:50%;font-weight:900;cursor:pointer}
   .hint{font-size:12px;color:#94a3b8;margin-top:4px}
+  #salvoAuto{text-align:center;font-size:12px;color:#86efac;font-weight:700;margin:8px 0;min-height:16px}
 </style>
 </head>
 <body>
 <div class="topo"><h1>FACILITIES</h1><p>TORRE SIGMA • RELATÓRIO DE SERVIÇOS</p></div>
 <div class="container">
+  <div id="salvoAuto"></div>
   <div class="card">
     <h2>📋 Dados do Executante</h2>
     <label>Nome *</label><input id="nome" placeholder="Ex: Kauã Almeida">
@@ -63,21 +65,93 @@
   <div id="status"></div><div id="areaPdf"></div>
 </div>
 <script>
-// ✅ LINK CORRETO - SEU NOVO /exec
 const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbygURxKIwFj9wu2T_XdwHZJ-X7mc1IpK37yV5XJin2Lnktoiuq7E44OS10sQT6WG1zZXw/exec";
 const LINK_PLANILHA = "https://docs.google.com/spreadsheets/d/1_DTdUWcfxbwiMu9il4waIbM_4Z99TKPqOrIxFJ6IQ9Q/edit";
 const ANDARES_BASE = ["Subsolo 5 - SS5","Subsolo 4 - SS4","Subsolo 3 - SS3","Subsolo 2 - SS2","Subsolo 1 - SS1","Térreo","1º Andar","2º Andar","3º Andar","4º Andar","5º Andar","6º Andar","7º Andar","8º Andar","9º Andar","10º Andar","11º Andar","12º Andar","13º Andar","14º Andar","15º Andar","16º Andar","17º Andar","18º Andar","19º Andar","20º Andar","21º Andar","22º Andar","23º Andar","24º Andar","25º Andar","26º Andar","27º Andar","28º Andar","29º Andar","30º Andar","31º Andar","32º Andar","Cobertura"];
 let andares = [];
 let contadorId = 0;
+
+/* ===== SALVAMENTO AUTOMÁTICO - IndexedDB ===== */
+let db = null, timerSalvar = null;
+function abrirDB(){
+  return new Promise((resolve)=>{
+    const req = indexedDB.open("FacilitiesTorreSigma", 1);
+    req.onupgradeneeded = e => { e.target.result.createObjectStore("rascunho"); };
+    req.onsuccess = e => { db = e.target.result; resolve(); };
+    req.onerror = () => resolve();
+  });
+}
+function salvarAutomatico(){
+  clearTimeout(timerSalvar);
+  timerSalvar = setTimeout(async ()=>{
+    if(!db) await abrirDB();
+    if(!db) return;
+    const dados = {
+      nome: document.getElementById('nome').value,
+      setor: document.getElementById('setor').value,
+      torre: document.getElementById('torre').value,
+      torreOutra: document.getElementById('torreOutra').value,
+      andares: andares,
+      contadorId: contadorId,
+      assinatura: estaAssinado() ? canvas.toDataURL("image/png") : ""
+    };
+    try{
+      const tx = db.transaction("rascunho","readwrite");
+      tx.objectStore("rascunho").put(dados, "atual");
+      tx.oncomplete = ()=>{
+        const el = document.getElementById('salvoAuto');
+        el.textContent = "✓ Salvo automaticamente às " + new Date().toLocaleTimeString('pt-BR');
+      };
+    }catch(e){}
+  }, 400);
+}
+async function carregarRascunho(){
+  await abrirDB();
+  if(!db){ adicionarAndarRelatorio(true); return; }
+  const tx = db.transaction("rascunho","readonly");
+  const req = tx.objectStore("rascunho").get("atual");
+  req.onsuccess = ()=>{
+    const d = req.result;
+    if(d && d.andares && d.andares.length){
+      document.getElementById('nome').value = d.nome || "";
+      document.getElementById('setor').value = d.setor || "";
+      document.getElementById('torre').value = d.torre || "Torre Sigma";
+      document.getElementById('torreOutra').value = d.torreOutra || "";
+      document.getElementById('torreOutra').style.display = document.getElementById('torre').value==="OUTRA" ? "block" : "none";
+      andares = d.andares;
+      contadorId = d.contadorId || andares.length;
+      renderizarAndares();
+      if(d.assinatura){
+        const img = new Image();
+        img.onload = ()=> ctx.drawImage(img,0,0);
+        img.src = d.assinatura;
+      }
+      document.getElementById('salvoAuto').textContent = "✓ Rascunho recuperado - fotos e andares restaurados";
+    } else {
+      adicionarAndarRelatorio(true);
+    }
+  };
+  req.onerror = ()=> adicionarAndarRelatorio(true);
+}
+async function apagarRascunho(){
+  if(!db) await abrirDB();
+  if(!db) return;
+  const tx = db.transaction("rascunho","readwrite");
+  tx.objectStore("rascunho").delete("atual");
+}
+/* ===== FIM SALVAMENTO ===== */
+
+function esc(v){ return String(v||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
 function optionsAndar(selValor){
   return ANDARES_BASE.map(a=>`<option ${a===selValor?'selected':''}>${a}</option>`).join("") + `<option value="OUTRO" ${selValor==='OUTRO'?'selected':''}>➕ Outro andar...</option>`;
 }
-function adicionarAndarRelatorio(){
+function adicionarAndarRelatorio(semSalvar){
   contadorId++; const id = contadorId;
   andares.push({id, andar: "1º Andar", andarOutro:"", servico:"Manutenção", servicoOutro:"", descricao:"", fotos:[]});
   renderizarAndares();
+  if(!semSalvar) salvarAutomatico();
 }
-function removerAndarRelatorio(id){ if(andares.length<=1){ alert("Precisa ter pelo menos 1 andar!"); return; } andares = andares.filter(a=>a.id!==id); renderizarAndares(); }
+function removerAndarRelatorio(id){ if(andares.length<=1){ alert("Precisa ter pelo menos 1 andar!"); return; } andares = andares.filter(a=>a.id!==id); renderizarAndares(); salvarAutomatico(); }
 function renderizarAndares(){
   const div = document.getElementById('listaAndares'); div.innerHTML = "";
   andares.forEach((a, idx)=>{
@@ -86,16 +160,16 @@ function renderizarAndares(){
     const servicoExibir = a.servico==="Outros" ? (a.servicoOutro || "Outros") : a.servico;
     div.innerHTML += `
     <div class="card card-andar">
-      <div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="margin:0;">🏢 ${idx+1} - ${andarExibir}</h2><span class="badge">${a.fotos.length} foto(s)</span></div>
-      <p style="font-size:12px;color:#94a3b8;margin:6px 0 0;">Serviço: <b style="color:#fff;">${servicoExibir}</b></p>
+      <div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="margin:0;">🏢 ${idx+1} - ${esc(andarExibir)}</h2><span class="badge">${a.fotos.length} foto(s)</span></div>
+      <p style="font-size:12px;color:#94a3b8;margin:6px 0 0;">Serviço: <b style="color:#fff;">${esc(servicoExibir)}</b></p>
       <label>Andar *</label><select onchange="atualizarAndar(${a.id}, this.value)">${optionsAndar(a.andar)}</select>
-      <input placeholder="Ex: 33º Andar, Mezanino..." value="${a.andarOutro}" oninput="atualizarAndarOutro(${a.id}, this.value)" style="display:${a.andar==='OUTRO'?'block':'none'};margin-top:8px;" id="outro-${a.id}">
+      <input placeholder="Ex: 33º Andar, Mezanino..." value="${esc(a.andarOutro)}" oninput="atualizarAndarOutro(${a.id}, this.value)" style="display:${a.andar==='OUTRO'?'block':'none'};margin-top:8px;" id="outro-${a.id}">
       <label>Serviço *</label><select onchange="atualizarServico(${a.id}, this.value)"><option ${a.servico==='Manutenção'?'selected':''}>Manutenção</option><option ${a.servico==='Limpeza'?'selected':''}>Limpeza</option><option ${a.servico==='Elétrica'?'selected':''}>Elétrica</option><option ${a.servico==='Hidráulica'?'selected':''}>Hidráulica</option><option ${a.servico==='Ar Condicionado'?'selected':''}>Ar Condicionado</option><option ${a.servico==='Outros'?'selected':''}>Outros</option></select>
       <div style="display:${a.servico==='Outros'?'block':'none'};">
         <label>Qual serviço? *</label>
-        <input placeholder="Ex: Acompanhamento, Pintura, Marcenaria..." value="${a.servicoOutro}" oninput="atualizarCampo(${a.id},'servicoOutro',this.value)">
+        <input placeholder="Ex: Acompanhamento, Pintura, Marcenaria..." value="${esc(a.servicoOutro)}" oninput="atualizarCampo(${a.id},'servicoOutro',this.value)">
       </div>
-      <label>Detalhamento do serviço *</label><textarea placeholder="Ex: Ronda de rotina para verificar as condições..." oninput="atualizarCampo(${a.id},'descricao',this.value)">${a.descricao}</textarea>
+      <label>Detalhamento do serviço *</label><textarea placeholder="Ex: Ronda de rotina para verificar as condições..." oninput="atualizarCampo(${a.id},'descricao',this.value)">${esc(a.descricao)}</textarea>
       <label>📸 Fotos - Até 20</label>
       <div style="display:flex;gap:10px;"><button class="btn-foto" onclick="document.getElementById('cam-${a.id}').click()">📷 TIRAR FOTO</button><button class="btn-foto2" onclick="document.getElementById('gal-${a.id}').click()">🖼️ GALERIA</button></div>
       <input type="file" id="cam-${a.id}" accept="image/*" capture="environment" multiple style="display:none;" onchange="addFotos(${a.id}, this)">
@@ -106,10 +180,10 @@ function renderizarAndares(){
   });
   document.getElementById('contadorAndaresRelatorio').textContent = andares.length + (andares.length>1 ? " andares" : " andar");
 }
-function atualizarAndar(id, val){ const a = andares.find(x=>x.id===id); a.andar = val; renderizarAndares(); }
-function atualizarServico(id, val){ const a = andares.find(x=>x.id===id); a.servico = val; renderizarAndares(); }
-function atualizarAndarOutro(id, val){ const a = andares.find(x=>x.id===id); a.andarOutro = val; }
-function atualizarCampo(id, campo, val){ const a = andares.find(x=>x.id===id); a[campo]=val; }
+function atualizarAndar(id, val){ const a = andares.find(x=>x.id===id); a.andar = val; renderizarAndares(); salvarAutomatico(); }
+function atualizarServico(id, val){ const a = andares.find(x=>x.id===id); a.servico = val; renderizarAndares(); salvarAutomatico(); }
+function atualizarAndarOutro(id, val){ const a = andares.find(x=>x.id===id); a.andarOutro = val; salvarAutomatico(); }
+function atualizarCampo(id, campo, val){ const a = andares.find(x=>x.id===id); a[campo]=val; salvarAutomatico(); }
 async function addFotos(id, input){
   const a = andares.find(x=>x.id===id);
   if(a.fotos.length + input.files.length > 20){ alert("Máximo 20 fotos por andar!"); input.value=""; return; }
@@ -120,23 +194,27 @@ async function addFotos(id, input){
       fr.readAsDataURL(file);
     });
     a.fotos.push(comprimida);
+    salvarAutomatico();
   }
-  input.value=""; renderizarAndares();
+  input.value=""; renderizarAndares(); salvarAutomatico();
 }
-function removerFoto(id, i){ const a = andares.find(x=>x.id===id); a.fotos.splice(i,1); renderizarAndares(); }
-document.getElementById('torre').addEventListener('change', function(){ document.getElementById('torreOutra').style.display = this.value==="OUTRA" ? "block" : "none"; });
+function removerFoto(id, i){ const a = andares.find(x=>x.id===id); a.fotos.splice(i,1); renderizarAndares(); salvarAutomatico(); }
+document.getElementById('torre').addEventListener('change', function(){ document.getElementById('torreOutra').style.display = this.value==="OUTRA" ? "block" : "none"; salvarAutomatico(); });
+['nome','setor','torreOutra'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', salvarAutomatico);
+});
 const canvas = document.getElementById('canvas-assinatura'); const ctx = canvas.getContext('2d'); let desenhando=false; ctx.strokeStyle="#000"; ctx.lineWidth=2.5; ctx.lineCap="round";
 function pos(e){ const r=canvas.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:(t.clientX-r.left)*(canvas.width/r.width), y:(t.clientY-r.top)*(canvas.height/r.height)}; }
 canvas.addEventListener('mousedown', e=>{desenhando=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y);});
 canvas.addEventListener('mousemove', e=>{if(!desenhando) return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke();});
-window.addEventListener('mouseup', ()=>desenhando=false);
+window.addEventListener('mouseup', ()=>{ if(desenhando) salvarAutomatico(); desenhando=false; });
 canvas.addEventListener('touchstart', e=>{e.preventDefault(); desenhando=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y);},{passive:false});
 canvas.addEventListener('touchmove', e=>{e.preventDefault(); if(!desenhando) return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke();},{passive:false});
-canvas.addEventListener('touchend', ()=>desenhando=false);
-function limparAssinatura(){ ctx.clearRect(0,0,canvas.width,canvas.height); }
+canvas.addEventListener('touchend', ()=>{ desenhando=false; salvarAutomatico(); });
+function limparAssinatura(){ ctx.clearRect(0,0,canvas.width,canvas.height); salvarAutomatico(); }
 function estaAssinado(){ const d=ctx.getImageData(0,0,canvas.width,canvas.height).data; for(let i=3;i<d.length;i+=4){ if(d[i]!==0) return true; } return false; }
 function mostrar(msg,classe){ const s=document.getElementById('status'); s.textContent=msg; s.className=classe; s.style.display="block"; }
-adicionarAndarRelatorio();
+carregarRascunho();
 async function gerarRelatorioCompleto(){
   const nome = document.getElementById('nome').value.trim(); const setor = document.getElementById('setor').value.trim();
   let torre = document.getElementById('torre').value; if(torre==="OUTRA") torre = document.getElementById('torreOutra').value.trim() || "Outra Torre";
@@ -150,7 +228,12 @@ async function gerarRelatorioCompleto(){
   try{
     const res = await fetch(URL_SCRIPT, { method:"POST", body: JSON.stringify(dados) });
     const json = JSON.parse(await res.text());
-    if(json.status==="OK"){ mostrar("✅ Pronto! "+andares.length+" andar(es) salvos e PDF gerado!", "ok"); if(json.pdf){ document.getElementById('areaPdf').innerHTML = `<a class="link-pdf" href="${json.pdf}" target="_blank">📄 ABRIR PDF - ${andares.length} ANDAR(ES)</a>`; window.open(json.pdf,"_blank"); } }
+    if(json.status==="OK"){
+      mostrar("✅ Pronto! "+andares.length+" andar(es) salvos e PDF gerado!", "ok");
+      await apagarRascunho();
+      document.getElementById('salvoAuto').textContent = "✓ Finalizado - rascunho apagado";
+      if(json.pdf){ document.getElementById('areaPdf').innerHTML = `<a class="link-pdf" href="${json.pdf}" target="_blank">📄 ABRIR PDF - ${andares.length} ANDAR(ES)</a>`; window.open(json.pdf,"_blank"); }
+    }
     else { mostrar("❌ Erro: "+json.erro, "erro"); }
   } catch(e){ mostrar("❌ Erro de conexão. Confira o link do Apps Script e se está como 'Qualquer pessoa'.", "erro"); }
   btn.disabled=false; btn.textContent="GERAR PDF COMPLETO";
